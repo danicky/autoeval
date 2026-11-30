@@ -1,0 +1,183 @@
+<title>AutoEval - A Case Study on Black Friday Deals</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600&display=swap">
+<style>
+/* Layout: landing page matching the Eval Factory page. Sticky top bar; centred hero on a fading grid;
+   full-width bands with a centred 1040px container framed by hairline side rules; footer linking the two pages. */
+:root {
+  --bg: #f9f9f9; --surface: #ffffff; --ink: #262626; --muted: #6b6b6b; --rule: #e8e8e8;
+  --accent: #fa5d19; --accent-soft: #fff1ea; --pos: #17864f; --neg: #c42b3c; --neu: #8a8a8a;
+  --f-display: "Inter Tight", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-body: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+body { background: var(--bg); color: var(--ink); font: 15.5px/1.6 var(--f-body); margin: 0 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: rgba(249, 249, 249, .92) }
+a { color: inherit }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px }
+.container { max-width: 1040px; margin: 0 auto; border-inline: 1px solid var(--rule);
+  padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)) }
+@media (max-width: 1080px) { .container { border-inline: 0 } }
+@media (max-width: 560px) { .container { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) } }
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: rgba(249, 249, 249, .92);
+  backdrop-filter: saturate(1.4) blur(8px); -webkit-backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--rule) }
+.topbar .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 600 15px/1 var(--f-display); letter-spacing: -0.01em; text-decoration: none }
+.brand .mark { width: 20px; height: 20px; border-radius: 6px; background: var(--accent); display: grid; place-items: center }
+.brand .mark::after { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #fff }
+.toplinks { display: flex; gap: 22px; font-size: 14px; color: var(--muted) }
+.toplinks a { text-decoration: none } .toplinks a:hover { color: var(--ink) }
+.hero { position: relative; border-bottom: 1px solid var(--rule); overflow: hidden }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 36px 36px; background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 30%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 30%, #000 20%, transparent 75%) }
+.hero .container { position: relative; padding-block: 64px 52px; text-align: center }
+.pill { display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px/1 var(--f-mono); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 14px }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent) }
+h1 { font: 500 clamp(28px, 4.2vw, 44px)/1.08 var(--f-display); letter-spacing: -0.03em; margin: 18px auto 20px; text-wrap: balance }
+@media (min-width: 900px) { h1 { white-space: nowrap } }
+h1 em { font-style: normal; color: var(--accent) }
+.facts { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px }
+.facts li { font-size: 14px; color: var(--muted); background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 14px }
+.facts b { font: 600 15px var(--f-mono); color: var(--accent); margin-right: 5px }
+section.band { border-bottom: 1px solid var(--rule); scroll-margin-top: 56px }
+section.band.alt { background: var(--surface) }
+section.band > .container { padding-block: 52px }
+section.band.alt .lead-tile, section.band.alt .score-card, section.band.alt .tablewrap, section.band.alt ol.top-actions { background: var(--bg) }
+section.band.alt p.lead { background: var(--bg) }
+footer .container { padding-block: 22px 32px; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; font-size: 13.5px; color: var(--muted) }
+footer a { color: var(--accent); text-decoration: none } footer a:hover { text-decoration: underline }
+@media (max-width: 900px) { section.band > .container { padding-block: 44px } }
+.meta { color: var(--muted); margin: 0 0 22px; max-width: 72ch }
+.leads { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px }
+.lead-tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px }
+.lead-tile .vs { font: 600 15px/1.3 var(--f-display); color: var(--ink) }
+.wl { display: flex; align-items: baseline; flex-wrap: wrap; margin: 2px 0 8px }
+.who { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 }
+.who .big { font: 600 26px/1.15 var(--f-display); color: var(--pos); font-variant-numeric: tabular-nums; min-width: 2.2em }
+.who .big.lose { color: var(--neg) }
+.lead-tile .bar { margin-top: 10px }
+.wl .big { font: 600 28px/1.1 var(--f-display); color: var(--pos); font-variant-numeric: tabular-nums }
+.wl .big.lose { color: var(--neg) }
+.wl .pair { white-space: nowrap; margin-right: 12px }
+.wl-lab { font-size: 13px; color: var(--muted) }
+.bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--rule); margin-bottom: 8px }
+.bar span { display: block; height: 100% } .b-w { background: var(--pos) } .b-t { background: var(--neu); opacity: .45 } .b-l { background: var(--neg) }
+.lead-tile .ci { font: 12px var(--f-mono); color: var(--muted) }
+.leads-note { font-size: 13px; color: var(--muted); margin-top: 10px }
+.leads.scores { margin-top: 0 }
+.row-label .c-fc { color: var(--pos) } .row-label .c-comp { color: var(--neg) }
+.row-label { font: 600 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 30px 0 10px }
+.results .row-label:first-child { margin-top: 0 }
+.score-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 18px 12px }
+.score-card .vs { font: 600 15px/1.3 var(--f-display); color: var(--ink) }
+.sc-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 4px 0 6px }
+.sc-row .sig { align-self: center; margin-left: 4px }
+.sc { font: 600 26px/1.15 var(--f-display); color: var(--pos); font-variant-numeric: tabular-nums }
+.sc.lose { color: var(--neg) }
+.sc-ci { font: 12px var(--f-mono); color: var(--muted) }
+.sig { font: 600 11px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--pos);
+  border: 1px solid var(--pos); border-radius: 999px; padding: 4px 8px }
+.sig.no { color: var(--muted); border-color: var(--rule) }
+h2 { font: 500 clamp(24px, 3.2vw, 32px)/1.15 var(--f-display); letter-spacing: -0.02em; margin: 0 0 14px; text-wrap: balance }
+section.band h3:first-of-type { margin-top: 26px }
+h3 { font: 500 18px/1.3 var(--f-display); letter-spacing: -0.01em; margin: 30px 0 10px; color: var(--ink) }
+p, li { max-width: 74ch }
+p.lead { font-size: 17px; line-height: 1.55; background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 10px; padding: 16px 20px; max-width: none }
+strong { font-weight: 600 }
+strong.good { color: var(--pos) } strong.bad { color: var(--neg) }
+code { font: 13px var(--f-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap }
+.num.pos { color: var(--pos) } .num.neg { color: var(--neg) }
+.tablewrap { overflow-x: auto; margin: 12px 0 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface) }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 560px }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule) }
+th { font: 600 12px/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--bg) }
+tr:last-child td { border-bottom: 0 }
+table.nudges { table-layout: fixed }
+table.nudges th:nth-child(1) { width: 17% } table.nudges th:nth-child(2) { width: 41% } table.nudges th:nth-child(4) { width: 11% }
+td:first-child { font-weight: 500 }
+ul { padding-left: 20px; margin: 8px 0 14px } ul li { margin: 4px 0 }
+ol.items { list-style: none; padding: 0; margin: 10px 0 18px; display: grid; gap: 14px }
+ol.items > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px; max-width: none }
+ol.items .n { font: 600 14px/1.6 var(--f-mono); color: var(--accent) }
+ol.items ul { margin-top: 6px }
+ol.top-actions { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 20px; gap: 16px }
+ol.top-actions > li { grid-template-columns: 30px minmax(0, 1fr) }
+ol.top-actions .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff; font: 600 13px/1 var(--f-mono); margin-top: 1px }
+ol.top-actions strong { font-size: 16px }
+figure.forest { margin: 6px 0 22px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px }
+figure.forest svg { width: 100%; height: auto; display: block }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 8px }
+svg .grid { stroke: var(--rule); stroke-width: 1 } svg .axis0 { stroke: var(--muted); stroke-width: 1.2 }
+svg .tick { fill: var(--muted); font: 11px var(--f-mono) }
+svg .lab { fill: var(--ink); font: 13px var(--f-body) }
+svg .val { fill: var(--ink); font: 600 12px var(--f-mono) }
+svg .ci { stroke-width: 3; stroke-linecap: round } svg .dot { stroke: var(--surface); stroke-width: 2 }
+svg .pos { stroke: var(--pos); fill: var(--pos) }
+svg .base { stroke: var(--neu) } svg .dot.base { fill: var(--surface); stroke: var(--neu); stroke-width: 2.5 }
+svg .grp { fill: var(--muted); font: 600 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase }
+svg .divider { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 4 4 } svg .neg { stroke: var(--neg); fill: var(--neg) } svg .neu { stroke: var(--neu); fill: var(--neu) }
+svg .dot.pos, svg .dot.neg, svg .dot.neu { stroke: var(--surface) }
+@media (max-width: 520px) { body { font-size: 15px } h2 { font-size: 20px } }
+</style>
+
+<nav class="topbar" aria-label="Page">
+  <div class="container">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>AutoEval</a>
+    <div class="toplinks"><a href="autoeval_eval_factory.html">The method: An Eval Factory →</a></div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="container">
+    <span class="pill"><span class="dot"></span>Agentic search · Black Friday · 500 queries</span>
+    <h1>AutoEval - A Case Study on <em>Black Friday Deals</em></h1>
+    <ul class="facts" aria-label="At a glance">
+      <li><b>500</b> queries</li>
+      <li><b>3</b> competitors</li>
+      <li><b>3</b> LLM judges</li>
+      <li><b>2</b> validated nudges</li>
+    </ul>
+  </div>
+</header>
+
+<section class="band results" id="results">
+  <div class="container">
+    <div class="row-label">Win/loss ratio</div>
+    <div class="leads"><div class="lead-tile"><div class="vs">Exa</div><div class="who"><span class="big">47%</span><span class="wl-lab">Firecrawl wins</span></div><div class="who"><span class="big lose">43%</span><span class="wl-lab">Firecrawl loses</span></div><div class="bar" role="img" aria-label="Firecrawl wins 47%, ties 10%, Firecrawl loses 43%"><span class="b-w" style="width:47%"></span><span class="b-t" style="width:10%"></span><span class="b-l" style="width:43%"></span></div><div class="ci">10% ties · 500 queries</div></div><div class="lead-tile"><div class="vs">Parallel</div><div class="who"><span class="big">53%</span><span class="wl-lab">Firecrawl wins</span></div><div class="who"><span class="big lose">37%</span><span class="wl-lab">Firecrawl loses</span></div><div class="bar" role="img" aria-label="Firecrawl wins 53%, ties 10%, Firecrawl loses 37%"><span class="b-w" style="width:53%"></span><span class="b-t" style="width:10%"></span><span class="b-l" style="width:37%"></span></div><div class="ci">10% ties · 500 queries</div></div><div class="lead-tile"><div class="vs">Claude web search</div><div class="who"><span class="big">63%</span><span class="wl-lab">Firecrawl wins</span></div><div class="who"><span class="big lose">28%</span><span class="wl-lab">Firecrawl loses</span></div><div class="bar" role="img" aria-label="Firecrawl wins 63%, ties 9%, Firecrawl loses 28%"><span class="b-w" style="width:63%"></span><span class="b-t" style="width:9%"></span><span class="b-l" style="width:28%"></span></div><div class="ci">9% ties · 500 queries</div></div></div>
+    <div class="leads-note">Share of the 500 queries where three LLM judges preferred Firecrawl's answer (wins) or the competitor's (losses); the rest are ties.</div>
+    <div class="row-label">Avg score</div>
+    <div class="leads scores"><div class="score-card"><div class="vs">Exa</div><div class="sc-row"><span class="sc ">+0.11</span><span class="wl-lab">Firecrawl ahead</span><span class="sig">Significant</span></div><div class="sc-ci">95% CI [+0.02, +0.20]</div></div><div class="score-card"><div class="vs">Parallel</div><div class="sc-row"><span class="sc ">+0.21</span><span class="wl-lab">Firecrawl ahead</span><span class="sig">Significant</span></div><div class="sc-ci">95% CI [+0.12, +0.30]</div></div><div class="score-card"><div class="vs">Claude web search</div><div class="sc-row"><span class="sc ">+0.46</span><span class="wl-lab">Firecrawl ahead</span><span class="sig">Significant</span></div><div class="sc-ci">95% CI [+0.37, +0.54]</div></div></div>
+    <div class="leads-note">Average head-to-head score from Firecrawl's side on a −2 to +2 scale (positive favours Firecrawl), with 95% bootstrap intervals. Significant means the interval is entirely above zero.</div>
+  </div>
+</section>
+
+<section class="band alt" id="summary"><div class="container"><h2>Summary</h2>
+<p class="lead">Firecrawl outperformed all of its competitors with a statistically significant margin. It wins on <strong class="good">freshness</strong> because it verifies offers on live pages, giving users more confidence in the prices, stock and codes. Its weak link is <strong class="bad">search</strong>: Exa and Parallel make more diverse queries, and each query tends to return more relevant results. Firecrawl's <strong>structured data providers (Alexandria) make up for that when used, but Claude under-triggers them</strong>, which is a trajectory problem.</p>
+<h3>Three gaps</h3>
+<div class="tablewrap"><table class=""><thead><tr><th>Gap</th><th>Root cause</th><th>Causal Evidence</th></tr></thead><tbody><tr><td><strong>1. Retrieval</strong></td><td>Competitors surface better results for the same query</td><td>Given the competitor's exact search queries, Firecrawl missed the site with the deciding fact in 56% of losses</td></tr><tr><td><strong>2. Better queries</strong></td><td>Competitors run more searches and cover more keywords and angles, e.g. separate searches for sale dates, specific models, the brand's own shop</td><td>Breadth nudge: <strong><span class="num pos">+0.15</span></strong> [<span class="num pos">+0.02</span>, <span class="num pos">+0.28</span>]</td></tr><tr><td><strong>3. Under-triggered providers</strong></td><td>Offered providers go unnoticed in 91% of runs that skip them; coupon providers rarely triggered</td><td>Coupons nudge: <strong><span class="num pos">+0.16</span></strong> [<span class="num pos">+0.00</span>, <span class="num pos">+0.31</span>]</td></tr></tbody></table></div>
+<p>We tested 5 hypotheses with experiments; the 3 that were invalidated are not shown.</p>
+<h3>Nudge experiments</h3>
+<p>To test gaps 2 and 3, we added one instruction to the user agent's prompt and re-ran the eval.</p>
+<div class="tablewrap"><table class="nudges"><thead><tr><th>Experiment</th><th>Instruction to the user agent</th><th>Behavior difference</th><th>Impact</th></tr></thead><tbody><tr><td><strong>Breadth nudge</strong></td><td>Run one search per part of the request</td><td>Searches per query: 2.5 → 5.5</td><td><strong><span class="num pos">+0.15</span></strong></td></tr><tr><td><strong>Coupon nudge</strong></td><td>Check the store's page <em>and</em> coupon/deal providers; report conditions, expiry, source per code</td><td>Provider use: 52% → 94% of runs</td><td><strong><span class="num pos">+0.16</span></strong></td></tr></tbody></table></div>
+<p>For contrast, Firecrawl's current average lead is <span class="num pos">+0.11</span> over Exa, <span class="num pos">+0.21</span> over Parallel and <span class="num pos">+0.46</span> over Claude web search.</p>
+</div></section>
+<section class="band" id="top-actions"><div class="container"><h2>Top actions</h2>
+<ol class="items top-actions"><li><span class="n">1</span><div><strong>Trigger coupon and deal providers alongside web results</strong>. Show 1–3 matching providers next to the web results, with accurate hints and a ready-to-use call. Do not replace search with providers.</div></li><li><span class="n">2</span><div><strong>Guide a breadth pass</strong>. Search tool description and responses suggest one search per part of the request.</div></li><li><span class="n">3</span><div><strong>Widen search retrieval</strong> (strong evidence, untested). Index and rank deal threads, terms pages, regional stores and coupon sites; confirm with a search-only head-to-head of the three search APIs.</div></li></ol></div></section>
+
+<footer>
+  <div class="container">
+    <span>AutoEval - A Case Study on Black Friday Deals</span>
+    <a href="autoeval_eval_factory.html">The method: AutoEval - An Eval Factory →</a>
+  </div>
+</footer>

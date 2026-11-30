@@ -1,0 +1,290 @@
+<title>AutoEval - An Eval Factory</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600&display=swap">
+<style>
+/* Layout: landing page. Sticky top bar; full-width bands (hero, pipeline, setup, approvals, caveats, footer),
+   each with a centred 1040px container framed by hairline side rules; cards stack to one column on phones. */
+:root {
+  --bg: #f9f9f9; --surface: #ffffff; --ink: #262626; --muted: #6b6b6b; --rule: #e8e8e8;
+  --accent: #fa5d19; --accent-soft: #fff1ea;
+  --f-display: "Inter Tight", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-body: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+body { background: var(--bg); color: var(--ink); font: 15.5px/1.6 var(--f-body); margin: 0 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: rgba(249, 249, 249, .92) }
+a { color: inherit }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px }
+
+.container { max-width: 1040px; margin: 0 auto; border-inline: 1px solid var(--rule);
+  padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)) }
+@media (max-width: 1080px) { .container { border-inline: 0 } }
+@media (max-width: 560px) { .container { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) } }
+
+/* Top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: rgba(249, 249, 249, .92);
+  backdrop-filter: saturate(1.4) blur(8px); -webkit-backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--rule) }
+.topbar .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 600 15px/1 var(--f-display); letter-spacing: -0.01em; text-decoration: none }
+.brand .mark { width: 20px; height: 20px; border-radius: 6px; background: var(--accent); display: grid; place-items: center }
+.brand .mark::after { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #fff }
+.toplinks { display: flex; gap: 22px; font-size: 14px; color: var(--muted) }
+.toplinks a { text-decoration: none } .toplinks a:hover { color: var(--ink) }
+@media (max-width: 720px) { .toplinks { display: none } }
+
+/* Hero */
+.hero { position: relative; border-bottom: 1px solid var(--rule); overflow: hidden }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 36px 36px; background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 30%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 30%, #000 20%, transparent 75%) }
+.hero .container { position: relative; padding-block: 64px 52px; text-align: center }
+.pill { display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px/1 var(--f-mono); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 14px }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent) }
+h1 { font: 500 clamp(30px, 5.6vw, 58px)/1.06 var(--f-display); letter-spacing: -0.03em; margin: 18px auto 12px; text-wrap: balance }
+@media (min-width: 640px) { h1 { white-space: nowrap } }
+h1 em { font-style: normal; color: var(--accent) }
+.sub { font-size: clamp(16px, 2.2vw, 19px); line-height: 1.5; color: var(--muted); margin: 0 auto 22px; text-wrap: balance }
+@media (min-width: 640px) { .sub { white-space: nowrap } }
+.facts { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px }
+.facts li { font-size: 14px; color: var(--muted); background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 14px }
+.facts b { font: 600 15px var(--f-mono); color: var(--accent); margin-right: 5px }
+
+/* Sections */
+section.band { border-bottom: 1px solid var(--rule) }
+section.band.alt { background: var(--surface) }
+section.band > .container { padding-block: 52px }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px }
+.eyebrow::before { content: ""; width: 14px; height: 1px; background: var(--accent) }
+h2 { font: 500 clamp(24px, 3.2vw, 32px)/1.15 var(--f-display); letter-spacing: -0.02em; margin: 0 0 12px; text-wrap: balance }
+.lede { font-size: 16px; color: var(--muted); max-width: 62ch; margin: 0 0 24px }
+p { margin: 0 0 12px }
+
+/* Pipeline: connected strip of step cards */
+.pipeline { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; position: relative }
+.pipeline::before { content: ""; position: absolute; left: 10%; right: 10%; top: 9px; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent) 50%, var(--rule) 50%); background-size: 10px 2px; opacity: .7 }
+.step { position: relative; display: flex; flex-direction: column; gap: 12px; padding-top: 30px }
+.step::before { content: ""; position: absolute; top: 2px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--accent) }
+.step.final::before { background: var(--accent) }
+.step .card { flex: 1; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 15px 16px 16px;
+  transition: border-color .2s, transform .2s }
+.step .card:hover { border-color: var(--accent); transform: translateY(-2px) }
+@media (prefers-reduced-motion: reduce) { .step .card { transition: none } .step .card:hover { transform: none } }
+.step.final .card { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft) }
+.step h3 { font: 500 17px/1.25 var(--f-display); letter-spacing: -0.01em; margin: 0 0 6px }
+.step p { font-size: 14.5px; color: var(--muted); margin: 0 }
+
+/* Eval setup */
+.setup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px }
+.setup .text p { max-width: 84ch }
+.hflow { margin: 0; background: var(--bg); border: 1px solid var(--rule); border-radius: 16px; padding: 18px 20px }
+.hflow svg { width: 100%; height: auto; display: block }
+.hflow .nd { fill: var(--surface); stroke: var(--rule); stroke-width: 1.2 }
+.hflow .nd.jd { fill: var(--accent-soft); stroke: #ffd9c6 }
+.hflow .nd.out { stroke-dasharray: 5 4; stroke: #cfcfcf }
+.hflow .ln { fill: none; stroke: var(--accent); stroke-width: 2 }
+.hflow .ahead { fill: var(--accent) }
+.hflow .t { fill: var(--ink); font: 400 13px var(--f-body) }
+.hflow .t.b { font-weight: 600; font-size: 14px }
+.hflow .t.s { fill: var(--muted); font-size: 12.5px }
+.diagram.vflow { display: none }
+@media (max-width: 760px) { .hflow { display: none } .diagram.vflow { display: grid } }
+.setup .text p { font-size: 16px; line-height: 1.6; color: var(--ink) }
+.diagram { background: var(--bg); border: 1px solid var(--rule); border-radius: 16px; padding: 18px; display: grid; gap: 8px; font-size: 14px }
+.node { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; background: var(--surface); text-align: center }
+.node b { font-weight: 600 }
+.node small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.node.judges { background: var(--accent-soft); border-color: #ffd9c6 }
+.node.judges ul { text-align: left; margin: 6px auto 0; padding-left: 20px; max-width: 34ch; font-size: 13px; color: var(--muted) }
+.node.judges li { margin: 2px 0 }
+.node.out { border-style: dashed }
+.fork { position: relative; height: 34px; margin-block: -4px }
+.fork span { position: absolute; background: var(--accent) }
+.fork .v { width: 2px; transform: translateX(-1px) }
+.fork .h { height: 2px; top: 16px; left: 25%; right: 25% }
+.fork .l { left: 25% } .fork .r { left: 75% } .fork .c { left: 50% }
+.fork.split .top { left: 50%; top: 0; height: 17px }
+.fork.split .v.l, .fork.split .v.r { top: 16px; bottom: 6px }
+.fork.merge .v.l, .fork.merge .v.r { top: 0; height: 17px }
+.fork.merge .bot { left: 50%; top: 16px; bottom: 6px }
+.fork.straight { height: 26px }
+.fork.straight .v { top: 0; bottom: 6px }
+.fork .tip { bottom: 0; width: 0; height: 0; background: none; border-left: 5px solid transparent;
+  border-right: 5px solid transparent; border-top: 7px solid var(--accent); transform: translateX(-5px) }
+
+/* Approvals and caveats: icon cards */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.icard { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 18px 18px 16px; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start }
+section.band.alt .icard { background: var(--bg) }
+.icon { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center }
+.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.icard h3 { font: 500 17px/1.3 var(--f-display); letter-spacing: -0.01em; margin: 5px 0 6px }
+.icard p, .icard li { font-size: 14.5px; color: var(--muted) }
+.icard p { margin: 0 }
+.icard .row { display: block; margin-top: 6px }
+.icard .row b { color: var(--ink); font-weight: 600 }
+.icard ol { margin: 8px 0 0; padding-left: 20px }
+
+sup { font-size: .72em; line-height: 0 }
+a.fn { color: var(--accent); text-decoration: none; font-weight: 600; margin-left: 1px }
+.footnote { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); max-width: 90ch }
+.footnote sup { color: var(--accent); font-weight: 600; margin-right: 4px }
+
+/* Footer */
+footer .container { padding-block: 22px 32px; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; font-size: 13.5px; color: var(--muted) }
+a.ref { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px }
+a.ref:hover { text-decoration-thickness: 2px }
+footer a { color: var(--accent); text-decoration: none } footer a:hover { text-decoration: underline }
+
+@media (max-width: 900px) {
+  .pipeline { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .pipeline::before { left: 7px; right: auto; top: 10px; bottom: 10px; width: 2px; height: auto;
+    background: linear-gradient(180deg, var(--accent), var(--accent) 50%, var(--rule) 50%); background-size: 2px 10px }
+  .step { padding: 0 0 0 34px }
+  .step::before { top: 22px; left: 0; margin-left: 0 }
+  .setup, .grid2 { grid-template-columns: minmax(0, 1fr) }
+  .setup { gap: 28px }
+  section.band > .container { padding-block: 44px }
+}
+</style>
+
+<nav class="topbar" aria-label="Page">
+  <div class="container">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>AutoEval</a>
+    <div class="toplinks">
+      <a href="#pipeline">Pipeline</a>
+      <a href="#setup">Eval Setup</a>
+      <a href="#approvals">Human Oversight</a>
+      <a href="#caveats">Caveats and Limitations</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="container">
+    <span class="pill"><span class="dot"></span>Agentic search · Eval template</span>
+    <h1>AutoEval - An <em>Eval Factory</em></h1>
+    <p class="sub">A repeatable pipeline that turns evals into testable product changes.</p>
+    <ul class="facts" aria-label="At a glance">
+      <li><b>5</b> steps</li>
+      <li><b>4</b> human checkpoints</li>
+      <li><b>3</b> LLM judges</li>
+      <li><b>A/B</b> test against each competitor</li>
+    </ul>
+  </div>
+</header>
+
+<section class="band" id="pipeline">
+  <div class="container">
+    <div class="eyebrow">Pipeline</div>
+    <ol class="pipeline">
+      <li class="step"><div class="card"><h3>Eval</h3><p>extract quality signals from competitors</p></div></li>
+      <li class="step"><div class="card"><h3>Win/loss patterns</h3><p>identify common failure modes</p></div></li>
+      <li class="step"><div class="card"><h3>Hypotheses</h3><p>link failure modes to gaps in the trajectory and features, the 'why'</p></div></li>
+      <li class="step"><div class="card"><h3>Intervention</h3><p>verify hypotheses with experiments, correlation ≠ causation</p></div></li>
+      <li class="step final"><div class="card"><h3>Product suggestions</h3><p>propose concrete changes to the product</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="setup">
+  <div class="container">
+    <h2>Eval Setup</h2>
+    <div class="setup">
+      <div class="text">
+        <p>The eval is a side-by-side comparison between Firecrawl against a competitor. For each query, we have two answers returned by a simulated user agent. An LLM judge assesses the two sides using the following rubrics and assigns final score: coverage, freshness, grounding, and constraint satisfaction. Three judges are used to minimize model bias. We get a win/loss ratio and an overall score against each competitor.</p>
+      </div>
+      <figure class="hflow" role="img" aria-label="Diagram: a query goes to the user agent with Firecrawl and with a competitor; three LLM judges compare the two sides and produce a win/loss ratio and overall score">
+        <svg viewBox="0 0 840 180" aria-hidden="true">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahead"/></marker></defs>
+          <rect class="nd" x="0" y="70" width="104" height="40" rx="9"/>
+          <text class="t b" x="52" y="95" text-anchor="middle">Query</text>
+          <path class="ln" d="M104 90 H126 V45 H150" marker-end="url(#ah)"/>
+          <path class="ln" d="M126 90 V135 H150" marker-end="url(#ah)"/>
+          <rect class="nd" x="152" y="18" width="214" height="54" rx="9"/>
+          <text class="t b" x="259" y="41" text-anchor="middle">User agent + Firecrawl</text>
+          <text class="t s" x="259" y="60" text-anchor="middle">baseline</text>
+          <rect class="nd" x="152" y="108" width="214" height="54" rx="9"/>
+          <text class="t b" x="259" y="131" text-anchor="middle">User agent + competitor</text>
+          <text class="t s" x="259" y="150" text-anchor="middle">Exa, Parallel, Claude search</text>
+          <path class="ln" d="M366 45 H390 V135 H366"/>
+          <path class="ln" d="M390 90 H414" marker-end="url(#ah)"/>
+          <rect class="nd jd" x="416" y="22" width="232" height="136" rx="9"/>
+          <text class="t b" x="532" y="50" text-anchor="middle">LLM judges</text>
+          <text class="t s" x="436" y="78">• rubrics: coverage, freshness,</text>
+          <text class="t s" x="446" y="96">grounding, constraint satisfaction</text>
+          <text class="t s" x="436" y="122">• 3 models: Sol, Opus, Argon</text>
+          <path class="ln" d="M648 90 H672" marker-end="url(#ah)"/>
+          <rect class="nd out" x="674" y="56" width="166" height="68" rx="9"/>
+          <text class="t b" x="757" y="80" text-anchor="middle">Win/loss ratio and</text>
+          <text class="t b" x="757" y="97" text-anchor="middle">overall score</text>
+          <text class="t s" x="757" y="114" text-anchor="middle">against each competitor</text>
+        </svg>
+      </figure>
+      <div class="diagram vflow" role="img" aria-label="Diagram: a query goes to the user agent with Firecrawl and with a competitor; three LLM judges compare the two sides and produce a win/loss ratio and overall score">
+        <div class="node"><b>Query</b></div>
+        <div class="fork split" aria-hidden="true"><span class="v top"></span><span class="h"></span><span class="v l"></span><span class="v r"></span><span class="tip l"></span><span class="tip r"></span></div>
+        <div class="pair">
+          <div class="node"><b>User agent + Firecrawl</b><small>baseline</small></div>
+          <div class="node"><b>User agent + competitor</b><small>Exa, Parallel, Claude search</small></div>
+        </div>
+        <div class="fork merge" aria-hidden="true"><span class="v l"></span><span class="v r"></span><span class="h"></span><span class="v bot"></span><span class="tip c"></span></div>
+        <div class="node judges"><b>LLM judges</b><ul><li>rubrics: coverage, freshness, grounding, constraint satisfaction</li><li>3 models: Sol, Opus, Argon</li></ul></div>
+        <div class="fork straight" aria-hidden="true"><span class="v c"></span><span class="tip c"></span></div>
+        <div class="node out"><b>Win/loss ratio and overall score</b><small>against each competitor</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="approvals">
+  <div class="container">
+    <h2>Human Oversight</h2>
+    <p class="lede">Most of the eval pipeline is automated, but we still need human approvals/inputs at several critical junctions (similar to <a class="ref" href="https://facebookresearch.github.io/RAM/blogs/autobench/" target="_blank" rel="noopener">AutoBenchmark</a>):</p>
+    <div class="grid2">
+      <article class="icard"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div><h3>Eval</h3><p><span class="row"><b>sampling</b> - Ensure the sample is representative or properly stratified</span><span class="row"><b>rubrics</b> - Ensure they capture the most important aspects of quality</span></p></div></article>
+      <article class="icard"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div><h3>Loss patterns</h3><p>Ensure the losses are real and meaningful (similar to <a class="ref" href="https://facebookresearch.github.io/RAM/blogs/autodata/" target="_blank" rel="noopener">Autodata</a>)</p></div></article>
+      <article class="icard"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div><h3>Hypothesis</h3><p>Ensure the hypothesized trajectory gaps or feature gaps are credible, grounding them in real product understanding</p></div></article>
+      <article class="icard"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div><h3>Interventions</h3><p>Ensure the product suggestions are concrete and actionable</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="caveats">
+  <div class="container">
+    <h2>Caveats and Limitations</h2>
+    <div class="grid2" style="margin-top: 20px">
+      <article class="icard"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+        <div><h3>Data accuracy</h3><p>We are skipping data verification. For web data (non-proprietary), we can verify data accuracy using a system similar to Exa's <a class="ref" href="https://exa.ai/blog/atlas-benchmark" target="_blank" rel="noopener">ATLAS</a>. For proprietary data, verification strategies will vary.</p></div></article>
+      <article class="icard"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>
+        <div><h3>Human subjectivity</h3><p>We are simulating human perception of quality with LLM judges. This is why it is critical to inspect the rubrics. However, we should solicit feedback from additional channels to ground our eval in reality:</p>
+        <ol><li>UI/UX studies</li><li>paid raters</li><li>customer feedback</li></ol></div></article>
+      <article class="icard"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/></svg></span>
+        <div><h3>Interventions</h3><p>The interventions were prompt nudges acting as proxy for product changes. The conclusions are best-effort, need to be furthered verified.</p></div></article>
+      <article class="icard"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg></span>
+        <div><h3>Eval noise</h3><p>There are different sources of noise that can render the eval less useful: the rubrics are too subjective, the LLM judges are unreliable and potentially biased, and search results are stochastic. Luckily here are migtigations for each of these problems.<sup><a class="fn" href="#fn1" id="fnref1" aria-label="Footnote 1">1</a></sup></p></div></article>
+    </div>
+    <p class="footnote" id="fn1"><sup>1</sup> E.g. use judge agreement to hillclimb rubric objectivity, use multiple LLM judge and randomize results orders, use aggregate scores to average out noise in individual queries. <a class="fn" href="#fnref1" aria-label="Back to text">↩</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <span>AutoEval - An Eval Factory</span>
+    <a href="autoeval_black_friday_case_study.html">See it in action: A Case Study on Black Friday Deals →</a>
+  </div>
+</footer>

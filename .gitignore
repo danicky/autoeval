@@ -1,0 +1,25 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+
+# --- Local environment ---
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# --- Data: query corpus and all run outputs stay local ---
+black-friday-pack-queries.csv
+*.csv
+*.jsonl
+results/*
+
+# Keep only the written analysis (write-ups and the two HTML pages)
+!results/agent-sample100/
+results/agent-sample100/*
+!results/agent-sample100/analysis/
+results/agent-sample100/analysis/*
+!results/agent-sample100/analysis/*.md
+!results/agent-sample100/analysis/*.html
+results/agent-sample100/analysis/case_study.md
