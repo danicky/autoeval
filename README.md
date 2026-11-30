@@ -6,22 +6,22 @@ Firecrawl against Exa, Parallel and Claude's built-in web search.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="results/agent-sample100/analysis/autoeval_eval_factory.html"><img src="docs/img/eval-factory.jpg" alt="AutoEval - An Eval Factory"></a>
-      <h3><a href="results/agent-sample100/analysis/autoeval_eval_factory.html">AutoEval - An Eval Factory →</a></h3>
+      <a href="https://danicky.github.io/autoeval/results/agent-sample100/analysis/autoeval_eval_factory.html"><img src="docs/img/eval-factory.jpg" alt="AutoEval - An Eval Factory"></a>
+      <h3><a href="https://danicky.github.io/autoeval/results/agent-sample100/analysis/autoeval_eval_factory.html">AutoEval - An Eval Factory →</a></h3>
       The method on one page: the five-step pipeline, the side-by-side eval setup, where humans
       approve, and the caveats.
     </td>
     <td width="50%" valign="top">
-      <a href="results/agent-sample100/analysis/autoeval_black_friday_case_study.html"><img src="docs/img/case-study.jpg" alt="AutoEval - A Case Study on Black Friday Deals"></a>
-      <h3><a href="results/agent-sample100/analysis/autoeval_black_friday_case_study.html">A Case Study on Black Friday Deals →</a></h3>
+      <a href="https://danicky.github.io/autoeval/results/agent-sample100/analysis/autoeval_black_friday_case_study.html"><img src="docs/img/case-study.jpg" alt="AutoEval - A Case Study on Black Friday Deals"></a>
+      <h3><a href="https://danicky.github.io/autoeval/results/agent-sample100/analysis/autoeval_black_friday_case_study.html">A Case Study on Black Friday Deals →</a></h3>
       What it found on 500 shopping queries: Firecrawl's win/loss record, three gaps with causal
       evidence, the nudge experiments, and the top product actions.
     </td>
   </tr>
 </table>
 
-> GitHub shows `.html` files as source code. To read them as web pages, open the links above
-> through GitHub Pages, or download the file and open it in a browser.
+> Both pages are live on GitHub Pages; click a screenshot or title to open it. The source files are in
+> [`results/agent-sample100/analysis/`](results/agent-sample100/analysis/).
 
 ---
 
